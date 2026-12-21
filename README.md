@@ -8,7 +8,7 @@ Bot Discord de l'association ANTRE : modération, niveaux, événements du serve
 | --- | --- | --- |
 | `/ping` · `/roll` · `/level` · `/leaderboard` · `/help` | dés (`2d20`, `4d6!+2`, `2d20kl1`, `1d10i`…), niveau et classement d'xp, aide | tout le monde |
 | `/warn` · `/mute` · `/unmute` · `/kick` · `/ban` · `/unban` · `/voicemute` · `/voiceunmute` | modération ; chaque sanction est gardée (`/inspect`, `/sanction-remove`), annoncée à la personne en message privé et écrite dans le salon de logs | selon les permissions Discord (Modérer, Exclure, Expulser, Bannir, Couper le micro) |
-| `/inspect` · `/sanction-remove` | historique des sanctions d'un membre (10 par page), suppression d'une sanction par son numéro | Modérer les membres |
+| `/inspect` · `/sanction-remove` | historique des sanctions d'un membre (10 par page), suppression d'une sanction par son numéro ; réponses visibles par vous seul(e) ; personne n'efface ses propres sanctions (sauf un administrateur) ; on ne sanctionne pas quelqu'un à son rang ou au-dessus | Modérer les membres |
 | `/clear` · `/embed` | supprimer les derniers messages (1 à 100), publier un message en « embed » | Gérer les messages |
 | `/setup-roles` | publie le menu où chacun choisit ses pôles (rôles Jeu vidéo, Wargame, Échecs, MJ) | Gérer les rôles |
 
