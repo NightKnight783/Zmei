@@ -61,7 +61,14 @@ module.exports = {
 
     if (filesToSend.length > 0) {
       logEmbed.addFields({ name: 'Pièces jointes sauvegardées', value: '⚠️ Les fichiers ci-dessous ont pu être récupérés avant suppression.' })
-      await channel.send({ embeds: [logEmbed], files: filesToSend })
+      try {
+        await channel.send({ embeds: [logEmbed], files: filesToSend })
+      } catch (error) {
+        // Fichiers trop lourds pour le serveur : on écrit au moins le message supprimé
+        console.error('[Logs] Pièces jointes non envoyées :', error.message)
+        logEmbed.setImage(null).addFields({ name: 'Pièces jointes non envoyées', value: '❌ Discord a refusé les fichiers (trop lourds pour ce serveur).' })
+        await channel.send({ embeds: [logEmbed] })
+      }
     } else {
       await channel.send({ embeds: [logEmbed] })
     }

@@ -6,14 +6,23 @@
 
 const MAX_ENTRIES = 200
 const MAX_FILE_SIZE = 8 * 1024 * 1024 // 8 Mo, limite d'upload par défaut de Discord
+const MAX_TOTAL_SIZE = 100 * 1024 * 1024 // en tout : sans ce plafond, un membre qui envoie beaucoup de gros fichiers saturait la mémoire
 const TTL = 30 * 60 * 1000 // 30 minutes
 
 const cache = new Map()
+let totalSize = 0
+
+const forget = (id) => {
+  const entry = cache.get(id)
+  if (!entry) return
+  totalSize -= entry.size
+  cache.delete(id)
+}
 
 const cleanup = () => {
   const now = Date.now()
   for (const [id, entry] of cache) {
-    if (entry.expiresAt <= now) cache.delete(id)
+    if (entry.expiresAt <= now) forget(id)
   }
 }
 
@@ -30,7 +39,7 @@ const cacheAttachments = async (messageId, attachments) => {
 
   cleanup()
   if (cache.size >= MAX_ENTRIES) {
-    cache.delete(cache.keys().next().value)
+    forget(cache.keys().next().value)
   }
 
   const files = []
@@ -50,7 +59,13 @@ const cacheAttachments = async (messageId, attachments) => {
   }
 
   if (files.length > 0) {
-    cache.set(messageId, { expiresAt: Date.now() + TTL, files })
+    const size = files.reduce((total, file) => total + file.buffer.length, 0)
+    if (size > MAX_TOTAL_SIZE) return
+    // Les plus anciens laissent la place
+    while (cache.size && totalSize + size > MAX_TOTAL_SIZE) forget(cache.keys().next().value)
+    forget(messageId)
+    cache.set(messageId, { expiresAt: Date.now() + TTL, files, size })
+    totalSize += size
   }
 }
 
@@ -64,7 +79,7 @@ const getCachedAttachments = (messageId) => {
   const entry = cache.get(messageId)
   if (!entry) return null
 
-  cache.delete(messageId)
+  forget(messageId)
   return entry.files
 }
 

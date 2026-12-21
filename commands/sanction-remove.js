@@ -25,6 +25,12 @@ module.exports = {
     const targetUser = interaction.options.getUser('membre')
     const numero = interaction.options.getInteger('numero')
 
+    // Personne n'efface ses propres sanctions (sauf un administrateur du serveur)
+    if (targetUser.id === interaction.user.id && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+      await interaction.reply({ content: '❌ Vous ne pouvez pas supprimer vos propres sanctions.', ephemeral: true })
+      return
+    }
+
     const removed = await removeSanction(targetUser.id, numero)
 
     if (!removed) {
@@ -43,7 +49,7 @@ module.exports = {
       .setTitle(`La sanction #${numero} (${removed.type}) de ${targetUser.displayName} a été supprimée.`)
       .setDescription(`Raison d'origine: [${removed.reason}]`)
 
-    await interaction.reply({ embeds: [embed] })
+    await interaction.reply({ embeds: [embed], ephemeral: true })
 
     const { logChannel } = getGuildConfig(interaction.guild.id)
     const channel = interaction.guild.channels.cache.get(logChannel)

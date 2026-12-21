@@ -63,8 +63,9 @@ module.exports = {
 
         // 1. Création d'un salon si l'utilisateur rejoint le "Salon de Création"
         if (idApres === createVoiceChannelId && createVoiceChannelId && tempVoiceCategoryId) {
+            let newChannel;
             try {
-                const newChannel = await newState.guild.channels.create({
+                newChannel = await newState.guild.channels.create({
                     name: `Salon de ${member.user.username}`,
                     type: ChannelType.GuildVoice,
                     parent: tempVoiceCategoryId,
@@ -85,6 +86,8 @@ module.exports = {
                 await member.voice.setChannel(newChannel);
             } catch (error) {
                 console.error("Erreur lors de la création d'un salon vocal dynamique :", error);
+                // La personne est repartie avant d'être déplacée : sans cela le salon resterait vide pour toujours
+                await newChannel?.delete().catch(() => {});
             }
         }
 

@@ -34,13 +34,18 @@ for (const file of commandFiles) {
 const eventsPath = path.join(__dirname, 'events')
 const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'))
 
+// Dernier filet : une promesse oubliée (réaction refusée, salon où le bot ne peut pas écrire…) arrêterait tout le bot, et n'importe quel membre
+// pouvait la provoquer. On consigne l'erreur et on continue.
+process.on('unhandledRejection', (erreur) => console.error('[Promesse non rattrapée]', erreur))
+
 for (const file of eventFiles) {
   const filePath = path.join(eventsPath, file)
   const event = require(filePath)
+  const executer = (...args) => Promise.resolve(event.execute(...args)).catch((erreur) => console.error(`Événement ${event.name}`, erreur))
   if (event.once) {
-    client.once(event.name, (...args) => event.execute(...args))
+    client.once(event.name, executer)
   } else {
-    client.on(event.name, (...args) => event.execute(...args))
+    client.on(event.name, executer)
   }
 }
 

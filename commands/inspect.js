@@ -53,7 +53,7 @@ module.exports = {
         .setAuthor(author)
         .setTitle(`Le membre ${userToCheck.displayName} ne possède aucune sanction enregistrée!`)
 
-      await interaction.reply({ embeds: [embed] })
+      await interaction.reply({ embeds: [embed], ephemeral: true })
       return
     }
 
@@ -69,7 +69,8 @@ module.exports = {
     const embed = buildEmbed(author, userToCheck, server, sanctions, page, totalPages)
     const components = totalPages > 1 ? [buildRow(page, totalPages)] : []
 
-    await interaction.reply({ embeds: [embed], components })
+    // L'historique des sanctions d'une personne ne s'affiche pas devant tout le salon
+    await interaction.reply({ embeds: [embed], components, ephemeral: true })
 
     if (totalPages <= 1) return
 

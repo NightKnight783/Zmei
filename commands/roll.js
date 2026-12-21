@@ -5,6 +5,8 @@ const { couper } = require('../utils/utils.js');
 const MAX_DES = 100;
 const MAX_FACES = 1_000_000;
 const MAX_CHIFFRES_MODIFICATEUR = 9;
+// Borne le nombre de termes, donc de dés lancés d'un coup, et garde la formule dans le titre de la réponse (256 caractères au plus)
+const MAX_FORMULE = 100;
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -13,6 +15,7 @@ module.exports = {
     .addStringOption(option =>
         option.setName('formule')
             .setDescription('Ex:2d20, 1d10!, 4d6!+2, 2d20kl1, 4d4!kh1, 1d10i, 2d10!i, 4d6ikh3')
+            .setMaxLength(MAX_FORMULE)
             .setRequired(true)
     ),
 
@@ -21,7 +24,7 @@ module.exports = {
     const terms = formula.match(/[+-]?[^+-]+/g);
 
     // Tout ce qui est tapé doit être compris : un « + » qui traîne ou un « -- » ne sont pas ignorés en silence
-    if (!terms || terms.join('') !== formula) {
+    if (formula.length > MAX_FORMULE || !terms || terms.join('') !== formula) {
         return interaction.reply({ content: "❌ Formule invalide.", ephemeral: true });
     }
 

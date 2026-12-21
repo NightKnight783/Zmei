@@ -225,6 +225,21 @@ describe('modération : refus, protection du staff, effets, traces', () => {
 				}
 			});
 
+			it('refuse de sanctionner quelqu\'un à son rang ou au-dessus (Discord ne vérifie que le rang du bot)', async () => {
+				for (const [rangAuteur, rangCible, refuse] of [[2, 3, true], [2, 2, true], [3, 2, false], [2, 0, false]]) {
+					await sql('DELETE FROM data');
+					const m = monde();
+					const auteur = utilisateur('1', 'modo');
+					const cible = utilisateur('2', 'cible');
+					m.ajouter(auteur, { permissions: MODO }).roles.highest = { position: rangAuteur };
+					m.ajouter(cible).roles.highest = { position: rangCible };
+					const i = interaction(m, auteur, { [c.option]: cible });
+					await commande(c.nom).execute(i);
+					assert.equal(/rôle égal ou supérieur/.test(aplatir(derniere(i))), refuse, `${rangAuteur} contre ${rangCible}`);
+					assert.equal((await getSanctions('2')).length, refuse ? 0 : 1);
+				}
+			});
+
 			it('agit, prévient la personne en message privé, enregistre la sanction et écrit dans les logs', async () => {
 				const m = monde();
 				const auteur = utilisateur('1', 'modo');
@@ -507,6 +522,19 @@ describe('modération : refus, protection du staff, effets, traces', () => {
 			const i = interaction(m, modo, { membre: utilisateur('2', 'cible') });
 			await commande('inspect').execute(i);
 			assert.match(aplatir(derniere(i)), /aucune sanction/);
+			assert.ok(ephemere(derniere(i)), 'l\'historique d\'une personne ne s\'affiche pas devant tout le salon');
+		});
+
+		it('personne n\'efface ses propres sanctions, sauf un administrateur du serveur', async () => {
+			for (const [permissions, restantes] of [[MODO, 1], [[...MODO, P.Administrator], 0]]) {
+				await sql('DELETE FROM data');
+				const m = monde();
+				const modo = utilisateur('1', 'modo');
+				m.ajouter(modo, { permissions });
+				await addSanction('1', 'modo', { type: 'Warn', date: 1_700_000_000_000, moderator: '9', reason: 'x' });
+				await commande('sanction-remove').execute(interaction(m, modo, { membre: modo, numero: 1 }));
+				assert.equal((await getSanctions('1')).length, restantes);
+			}
 		});
 
 		it('liste les sanctions (la plus récente d\'abord) en gardant le numéro d\'origine, 10 par page', async () => {
@@ -701,6 +729,7 @@ describe('/roll', () => {
 		assert.equal((await lancer(' 1d1 + 2 - 1 ')).total, 2, 'espaces ignorés');
 		assert.equal((await lancer('D1')).total, 1, 'sans nombre de dés, majuscules acceptées');
 		assert.equal((await lancer('7')).total, 7, 'un simple nombre');
+		assert.match(aplatir((await lancer('100d6!+'.repeat(20) + '1')).r), /Formule invalide/, 'une formule trop longue est refusée sans rien lancer');
 		for (let n = 0; n < 200; n++) {
 			const { total } = await lancer('2d20');
 			assert.ok(total >= 2 && total <= 40);

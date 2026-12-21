@@ -77,6 +77,20 @@ const testStaff = async (user, interaction) => {
     return true;
   }
 
+  // On ne sanctionne pas à son rang ou au-dessus : le bot agit avec SES permissions, Discord ne vérifie que son rang à lui
+  const rangCible = member.roles.highest?.position;
+  const rangAuteur = interaction.member?.roles?.highest?.position;
+  if (rangCible > 0 && rangAuteur !== undefined && rangCible >= rangAuteur && interaction.user.id !== interaction.guild.ownerId) {
+    const embed = new EmbedBuilder()
+      .setColor(Colors.Red)
+      .setAuthor(author)
+      .setTitle('Désolé, ce membre a un rôle égal ou supérieur au vôtre : je ne peux pas faire cela.');
+
+    await interaction.reply({embeds: [embed]});
+
+    return true;
+  }
+
   return false;
 };
 
