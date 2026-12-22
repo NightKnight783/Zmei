@@ -36,6 +36,8 @@ Dans `config.json` (jamais versionné) :
 
 (ou les variables d'environnement `ANTRE_URL` et `ANTRE_API_KEY`). Sans ces deux valeurs, la commande `/antre` répond que le lien n'est pas configuré et les notifications Discord sont désactivées. Côté site, définir `BOT_API_KEY` dans l'environnement du serveur (voir `backend/.env.example` et `SECURITE.md` du site). Puis `npm run deploy` pour publier les nouvelles commandes.
 
+La base du bot (`Database.sqlite`) n'est pas versionnée non plus : sur une nouvelle installation, lancer `npm run init` une fois pour la créer.
+
 ### Lier son compte
 
 - **Le plus simple** : sur le site, **Mon compte → Discord → « Se connecter avec Discord »** : on autorise le site sur la page de Discord (comme « Se connecter avec Google »), c'est tout. `/antre lier` dans Discord donne le lien vers cette page.
