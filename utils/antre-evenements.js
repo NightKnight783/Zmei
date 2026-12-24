@@ -202,7 +202,7 @@ function creerSynchronisateur ({ antre, stockage, serveurs, libellesTypes, maint
    * Retire ce qui ne devrait pas être là parmi les événements Discord que le bot a lui-même créés (et dont le texte pointe vers une page de
    * ce site) : ceux dont l'événement du site n'existe plus, et les doublons (plusieurs événements Discord pour un même événement du site :
    * on garde celui que connaît la base du bot, sinon le plus ancien). Le lien site ↔ Discord a pu se perdre (base du bot restaurée,
-   * site réinitialisé, deux bots à la fois…) : sans ce nettoyage, les anciens événements resteraient à côté des nouveaux, en double.
+   * site réinitialisé ou ses numéros changés, deux bots à la fois…) : sans ce nettoyage, les anciens événements resteraient à côté des nouveaux, en double.
    * Les événements créés à la main, ou par quelqu'un d'autre, ne sont jamais touchés.
    */
   async function nettoyerOrphelinsEtDoublons (guild, existants, evenements) {
@@ -228,7 +228,10 @@ function creerSynchronisateur ({ antre, stockage, serveurs, libellesTypes, maint
         let disparu = false
         if (!dansLaListe.has(siteId)) {
           try {
-            await antre.get(`/evenements/${siteId}`) // à venir au-delà des 50 premiers, ou terminé : on n'y touche pas
+            // Toujours à venir (au-delà des 50 premiers), ou terminé des deux côtés : on n'y touche pas. Terminé sur le site alors que Discord l'annonce encore :
+            // ce numéro désigne maintenant une autre soirée, déjà passée (base du site remplacée). L'événement Discord est périmé, comme si sa page n'existait plus
+            const fiche = (await antre.get(`/evenements/${siteId}`)).evenement
+            disparu = !!fiche?.termine && liste.every((x) => x.scheduledStartTimestamp > maintenant())
           } catch (erreur) {
             if (erreur.statut !== 404) throw erreur // site injoignable : on réessaiera
             disparu = true

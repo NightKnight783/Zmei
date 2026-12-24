@@ -429,6 +429,21 @@ describe('nettoyage des événements Discord : orphelins et doublons', () => {
 		assert.equal(serveur.appels.delete, 0);
 	});
 
+	it('numéros du site changés (base remplacée) : l\'événement Discord dont la page montre maintenant une soirée passée est retiré, sans doublon', async () => {
+		const passee = site.creer({ debut: '2020-01-10T20:00', fin: '2020-01-11T02:00', termine: true });
+		const nouveau = site.creer({ titre: 'La même soirée, sous son nouveau numéro' });
+		const liste = site.get.bind(site);
+		site.get = async (chemin) => (chemin === '/bot/evenements' ? { evenements: [nouveau] } : chemin === `/evenements/${passee.id}` ? { evenement: { ...passee, termine: true } } : liste(chemin));
+		const demain = Date.now() + 86_400_000;
+		present('950', { description: MARQUE(passee.id), scheduledStartTimestamp: demain });
+		await s.instance.synchroniser(serveur.client);
+		assert.deepEqual([...serveur.evenements.values()].map((e) => e.name), ['La même soirée, sous son nouveau numéro']);
+		// Une soirée passée des deux côtés (en cours de clôture sur Discord) n'est pas touchée
+		present('951', { description: MARQUE(passee.id), scheduledStartTimestamp: Date.now() - 3_600_000 });
+		await s.instance.synchroniser(serveur.client);
+		assert.ok(serveur.evenements.has('951'));
+	});
+
 	it('une erreur de suppression sur un événement ne bloque pas les autres', async () => {
 		site.creer();
 		present('1000', { description: MARQUE(77) });
