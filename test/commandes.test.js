@@ -1384,6 +1384,14 @@ describe('/antre : options aux noms explicites', () => {
 		assert.ok(!sans.appels.some((a) => a[0] === 'POST'));
 	});
 
+	it("la fiche d'un événement : une fin à minuit n'est pas annoncée (« à partir de 20h »)", () => {
+		const { embedEvenement } = require('../utils/antre-affichage.js');
+		const quand = (debut, fin) => embedEvenement({ id: 1, titre: 'Soirée', type: 'jds', debut, fin, tables: [] }).data.description.split('\n')[0];
+		assert.match(quand('2099-01-05T20:00', '2099-01-06T00:00'), /janv?\.? à partir de 20h$/);
+		assert.match(quand('2099-01-05T19:30', '2099-01-06T00:00'), / à partir de 19h30$/);
+		assert.match(quand('2099-01-04T12:30', '2099-01-04T19:30'), / à 12h30 → 19h30$/);
+	});
+
 	it('/antre evenements visible_par_tous:true : la réponse est publique ; par défaut, privée', async () => {
 		const reponses = { '/bot/evenements': { evenements: [{ id: 1, titre: 'Nocturne', debut: '2099-01-01T20:00', fin: '2099-01-02T02:00', categorie: 'jdr', tables: [], nbInteresses: 0, termine: false }] } };
 		const publique = await lancer({ __sous: 'evenements', visible_par_tous: true }, reponses);

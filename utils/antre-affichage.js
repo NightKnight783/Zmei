@@ -63,6 +63,8 @@ const CATEGORIES_A_TABLES = new Set(['jdr', 'jds'])
 /** « ven. 9 oct. à 20h00 → 6h00 » (ou « → sam. 10 oct. à 6h00 » si l'événement dépasse la nuit). */
 function plage (debut, fin) {
   if (!fin) return antre.dateEvenement(debut)
+  // Une fin à minuit n'est pas annoncée, comme sur le site : « lun. 28 déc. à partir de 20h »
+  if (fin.slice(11, 16) === '00:00') return antre.dateEvenement(debut).replace(/ à (\d+h)(\d+)$/, (_, h, m) => ` à partir de ${h}${m === '00' ? '' : m}`)
   const memeJour = debut.slice(0, 10) === fin.slice(0, 10)
   const [h, m] = fin.slice(11, 16).split(':')
   return `${antre.dateEvenement(debut)} → ${memeJour ? `${Number(h)}h${m}` : antre.dateEvenement(fin)}`
